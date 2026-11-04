@@ -211,7 +211,10 @@ __EOD;
   }
   $js_options->watch_ip= $EZER->options->watch_ip= isset($pars->watch_ip) ? '1' : '0';
   $js_options->watch_key= $EZER->options->watch_key= isset($pars->watch_key) ? '1' : '0';
-  $js_options->watch_pin= $EZER->options->watch_pin= isset($pars->watch_pin) ? '1' : '0';
+  $EZER->options->watch_pin= 
+      ($pars->watch_pin??0) && isset($EZER->CMS->GMAIL->mail) ? 1 : 0;
+  $js_options->watch_pin= "'{$EZER->options->watch_pin}'";
+  $js_options->watch_smtp= $EZER->options->watch_smtp= $pars->watch_smtp??'-1';
   $js_options->CKEditor= isset($pars->CKEditor) ? $pars->CKEditor : '{}';
   $js_options->dbg=      isset($pars->dbg) ? $pars->dbg : '0';
   $js_options->ondomready= isset($pars->ondomready) ? $pars->ondomready : '0';
@@ -258,9 +261,11 @@ __EOD;
   $ip_ok= false;
   $ip_msg= '';
   $key_msg= '';
+  $pin_msg= '';
+  $test_pin= '';
   if ( (isset($pars->watch_ip) && $pars->watch_ip 
      || isset($pars->watch_key) && $pars->watch_key
-     || isset($pars->watch_pin) && $pars->watch_pin)
+     || $EZER->options->watch_pin)
     // ověření přístupu - externí přístup hlídat vždy, lokální jen je-li  no_local=true
     && (isset($pars->no_local) && $pars->no_local || !$is_local ) ) {
     // 1) pokud se má hlídat IP a je v pořádku
@@ -296,7 +301,7 @@ __EOD;
       $key_msg= !$watch_key || $ip_ok ? '' : '<i><b>správného</b></i>';
     }
     // 3) nakonec zkoumáme, zda bylo použito ověření PINem
-    elseif ( !$ip_ok && $pars->watch_pin ) {
+    elseif ( !$ip_ok && $EZER->options->watch_pin && isset($_POST['test_pin']) && isset($_POST['mail'])) {
       // přečti vygenerovaný PIN
       $test_pin= isset($_POST['test_pin']) ? $_POST['test_pin'] : '';
       ezer_connect(".main.",false,true);
@@ -311,12 +316,13 @@ __EOD;
     $ip_ok= true; // nechráněný přihlašovací dialog dialog 
   }
   $nebo_pin= $cookie_usermail= $cookie_username= '';
-  if ($pars->watch_pin) {
+  if ($EZER->options->watch_pin) {
     $cookie_usermail= str_replace("'",'',isset($_COOKIE['usermail']) ? $_COOKIE['usermail'] : '');  
     $cookie_username= str_replace("'",'',isset($_COOKIE['username']) ? $_COOKIE['username'] : '');  
     $url_pin= "$_SERVER[REQUEST_SCHEME]://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
     $url_pin.= (strstr($url_pin,'?')===false ? '?' : '&').'pin=2';
     $nebo_pin= " nebo zaslaného <a href='$url_pin'>PINu</a>";
+    $_SESSION[$ezer_root]['watch_smtp']= $EZER->options->watch_smtp;
   }
   $login= 
       $browser=='IE'
@@ -356,7 +362,7 @@ __EOD
           <br/><br/>Kontaktní údaje jsou uvedeny vpravo.<br><small>$ip_msg</small>
         </form>
 __EOD
-    : ( $pars->watch_pin ? <<<__EOD
+    : ( $EZER->options->watch_pin ? <<<__EOD
         <form id='watch_pin' action='$app.php' method='post'>
           <input id='state_pin' name='state_pin' type='hidden' value='$pin_msg' />
           Z tohoto počítače se do aplikace <b>$app_name</b> lze přihlásit

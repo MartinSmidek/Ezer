@@ -1367,14 +1367,15 @@
         $body= "<p>Někdo Vaším jménem požádal o přístup do aplikace <b>$app_name</b>,
             <br>pokud jste to byl vy, napište do položky <i>zaslaný PIN</i> číslo <b>$rand</b>.</p>
             <p>V opačném případě tento mail ignorujte</p>.";
-        $okmsg= cms_mail_send($usermail,$subj,$body);    
-        if ($okmsg->ok) {
+        //$okmsg= cms_mail_send($usermail,$subj,$body);    
+        $okmsg= send_simple_mail('',$usermail,$subj,$body,'',$_SESSION[$ezer_root]['watch_smtp']??-1);
+        if ($okmsg=='ok') {
           $_SESSION[$ezer_root]['note']= ' ok ';
           $y->username= $username;
           $y->msg= '';
         }
         else {
-          $_SESSION[$ezer_root]['note']= " ko {$okmsg->msg}";
+          $_SESSION[$ezer_root]['note']= " ko $okmsg";
           $y->msg= 'odeslání PINu selhalo';
         }
       }

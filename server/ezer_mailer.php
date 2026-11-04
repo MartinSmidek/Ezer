@@ -31,8 +31,11 @@ spl_autoload_register(function ($class) {
 
 
 class Ezer_PHPMailer extends PHPMailer {
+  public $Ezer_error;
   protected $serverConfig;
   protected $log_errors=1;
+  protected $files_path;
+  protected $oauthClient;
   // Cache pro autorizace jednotlivých serverů
   protected static $oauthClientsCache= [];
   // konstruktor

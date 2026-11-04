@@ -329,6 +329,56 @@ function send_mail($subject,$html,$from='',$to='',$fromname='') { trace();
   }
   return $ok;
 }
+# --------------------------------------------------------------------------------- send simple mail
+function send_simple_mail($replyto,$address,$subject,$body,$cc='',$i_smtp=-1) { 
+# odeslání mailu bez příloh
+# získání parametrizace SMTP 
+  $get_smtp= function ($i_smtp=-1) {
+    $smtp= (object)['err'=>'','json'=>null];
+    $cond= $i_smtp>=0 ? "data=$i_smtp" : "1 ORDER BY data LIMIT 1";
+    $smtp_json= select1('hodnota','_cis',"druh='smtp_srv' AND $cond");
+    $smtp= json_decode($smtp_json);
+    if ( json_last_error() != JSON_ERROR_NONE ) {
+      log_error("chyba odesílacího serveru $i_smtp",'STOP!');
+    }
+    return $smtp;
+  };
+  global $abs_root, $ezer_version, $api_gmail_name, $deep_root;
+  $msg= 'ok';
+  $serverConfig= $get_smtp($i_smtp);
+  $serverConfig->files_path= $deep_root;
+  $serverConfig->FromName= $api_gmail_name;
+  require_once "$abs_root/ezer$ezer_version/server/ezer_mailer.php";
+  $mail= new Ezer_PHPMailer($serverConfig);
+  if ( $mail->Ezer_error??1 ) { 
+    $msg= $mail->Ezer_error??"CHYBA při inicializaci mailu: neznámý problém";
+    goto end;
+  }
+  $mail->SetFrom($mail->From,$serverConfig->FromName);
+  if ($replyto) {
+    $mail->addReplyTo($replyto);
+  }
+  if (is_array($address)) {
+    foreach ($address as $adr) {
+      $mail->AddAddress($adr);   
+    }
+  }
+  else 
+    $mail->AddAddress($address);   
+  if ($cc!='') $mail->AddCC($cc);
+  $mail->Subject= $subject;
+  $mail->Body= $body;
+  try { 
+    $msg= $mail->Ezer_Send(); // vrací 'ok' nebo chybovou hlášku
+  } 
+  catch(Exception $e) { 
+    $msg= "CHYBA při odesílání mailu:" . $e->getMessage(); 
+  }
+end:  
+  if ($msg!='ok') 
+    fce_warning($msg);
+  return $msg;
+}
 # ---------------------------------------------------------------------------------- recursive_mkdir
 // vytvoří adresář
 function recursive_mkdir($path, $sep="\\", $mode = 0777) {
