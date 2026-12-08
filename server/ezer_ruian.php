@@ -53,7 +53,7 @@ function geocode_nominatim($adr,$spec='') {  trace('','','*');
   $response = file_get_contents($url, false, $context); // vrací false pokud došlo k chybě při volání API
   display("geocode_nominatim($url)=$response",'*');
   if ($json==0 && $limit==1) { // vracíme objekt
-    $ret= $response === false 
+    $ret= $response === false || $response=='[]' 
         ? (object)['error'=>'API Nominatim failed','lat'=>0] : json_decode($response)[0];
     $ret->seek= $adresa;
   }

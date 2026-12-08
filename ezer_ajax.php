@@ -14,7 +14,7 @@
     $db= $db[$ezer_server];
   }
 
-  global $ezer_root, $ezer_version;
+  global $ezer_root, $ezer_version, $ezer_ezer;
   
   // platí buďto isnull($ezer_local) nebo isnull($ezer_server)
   global $ezer_local;

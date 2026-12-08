@@ -597,7 +597,7 @@ function doc_php_cg ($app_php='*',$sys_php0='',$restore=false) { trace();
     for ($i= 0; $i<count($ts); $i++) {
       if ( is_array($ts[$i]) && $ts[$i][0]==T_FUNCTION ) {
         $i+= 2;
-        $omi[]= strtolower($ts[$i][1]);
+        $omi[]= strtolower($ts[$i][1]??'');
       }
     }
   }

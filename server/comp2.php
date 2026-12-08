@@ -428,7 +428,7 @@ function dbg_context_load ($ctx) {  #trace();
     $context_id= array();
     $ids= explode('.',$name);
     $n= count($ids);
-    $k= $kend= $n;
+    $k= $kend= $n-1;
     $prefix= $ezer_path_code;
     while ( $k>=0 ) {
       // postupně zkracujeme složené jméno
